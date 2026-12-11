@@ -1,4 +1,5 @@
 // main return 42
+
 	.globl	main
     .globl  _main
 	.p2align	2

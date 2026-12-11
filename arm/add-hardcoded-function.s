@@ -12,6 +12,7 @@ do_add:
 main:
 _main:
     stp x29, x30, [sp, #-16]!   // prologue
+    mov x29, sp                 // sp & fp are the same due to no locals
     mov w0, #30
     mov w1, #12
     bl do_add
