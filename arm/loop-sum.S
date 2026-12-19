@@ -18,7 +18,6 @@ LABEL(loopBegin):
     add     x0, x0, x2
     add     x1, x1, #1
     b       LABEL(loopBegin)
-
 LABEL(loopEnd):
     ldp     x29, x30, [sp], #16
     ret
