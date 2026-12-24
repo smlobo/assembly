@@ -195,12 +195,23 @@ static void run(void) {
 // ---------------------------------------------------------------- Part C: data movement
 #elif EX == 15
 void transpose4x4(float* m);
+void transpose4x4_zip(float* m);
 static void run(void) {
-    float m[16], r[16];
-    for (int i = 0; i < 16; i++) m[i] = (float)i;
+    float m[16], m_zip[16], m_ld4[16], r[16];
+    for (int i = 0; i < 16; i++) {
+        m[i] = (float)i;
+        m_zip[i] = (float)i;
+        m_ld4[i] = (float)i;
+    }
     for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) r[j * 4 + i] = m[i * 4 + j];
     transpose4x4(m);
-    for (int i = 0; i < 16; i++) checkf("transpose4x4", m[i], r[i], 0);
+    transpose4x4_zip(m_zip);
+    transpose4x4_zip(m_ld4);
+    for (int i = 0; i < 16; i++) {
+        checkf("transpose4x4", m[i], r[i], 0);
+        checkf("transpose4x4_zip", m_zip[i], r[i], 0);
+        checkf("transpose4x4_ld4", m_ld4[i], r[i], 0);
+    }
 }
 #elif EX == 16
 void cmul(float* out, const float* a, const float* b, size_t n);   // n complex numbers
