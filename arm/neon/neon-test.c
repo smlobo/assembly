@@ -229,7 +229,9 @@ static void run(void) {
 // ---------------------------------------------------------------- Part D: integer / quantized
 #elif EX == 17
 int32_t dot_i8(const int8_t* a, const int8_t* b, size_t n);
+int32_t dot_i8_2acc(const int8_t* a, const int8_t* b, size_t n);
 int32_t dot_i8_sdot(const int8_t* a, const int8_t* b, size_t n);
+int32_t dot_i8_scalar(const int8_t* a, const int8_t* b, size_t n);
 static void run(void) {
     enum { N = 4096 };
     static int8_t a[N], b[N];
@@ -239,7 +241,9 @@ static void run(void) {
         int32_t ref = 0;
         for (size_t i = 0; i < n; i++) ref += a[i] * b[i];
         checki("dot_i8", dot_i8(a, b, n), ref);
+        checki("dot_i8_2acc", dot_i8_2acc(a, b, n), ref);
         checki("dot_i8_sdot", dot_i8_sdot(a, b, n), ref);
+        checki("dot_i8_scalar", dot_i8_scalar(a, b, n), ref);
     }
     int reps = 200000;
     double t0 = now_ns();
@@ -247,7 +251,14 @@ static void run(void) {
     double t1 = now_ns();
     for (int r = 0; r < reps; r++) sink = (float)dot_i8_sdot(a, b, N);
     double t2 = now_ns();
-    printf("n=%d  smull/sadalp: %.0f ns   sdot: %.0f ns\n", N, (t1 - t0) / reps, (t2 - t1) / reps);
+    for (int r = 0; r < reps; r++) sink = (float)dot_i8_2acc(a, b, N);
+    double t3 = now_ns();
+    for (int r = 0; r < reps; r++) sink = (float)dot_i8_scalar(a, b, N);
+    double t4 = now_ns();
+    printf("n=%d  smull/sadalp: %.0f ns   sdot: %.0f ns\n", N,
+        (t1 - t0) / reps, (t2 - t1) / reps);
+    printf("  smull/sadalp, 2 accumulators: %.0f ns   scalar: %.0f ns\n",
+        (t3 - t2) / reps, (t4 - t3) / reps);
 }
 #elif EX == 18
 void dequant_i8(float* out, const int8_t* in, float scale, size_t n);
