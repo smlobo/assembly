@@ -289,6 +289,7 @@ static void run(void) {
 // ---------------------------------------------------------------- Part E: capstone
 #elif EX == 20
 void sgemm_8x8(const float* ap, const float* b, float* c, uint64_t K, uint64_t ldb, uint64_t ldc);
+void sgemm_8x8_wideld(const float* ap, const float* b, float* c, uint64_t K, uint64_t ldb, uint64_t ldc);
 static void run(void) {
     enum { M = 8, K = 256, LD = 64 };
     static float a[M * K], ap[K * 8], b[K * LD], c[M * LD], ref[M * LD];
@@ -305,11 +306,26 @@ static void run(void) {
         }
     sgemm_8x8(ap, b + j0, c + j0, K, LD, LD);
     for (int i = 0; i < M * LD; i++) checkf("sgemm_8x8", c[i], ref[i], 1e-4);
+    fill(c, M * LD);
+    memcpy(ref, c, sizeof c);
+    for (int i = 0; i < 8; i++)
+        for (int j = j0; j < j0 + 8; j++) {
+            double s = ref[i * LD + j];
+            for (int k = 0; k < K; k++) s += (double)a[i * K + k] * b[k * LD + j];
+            ref[i * LD + j] = (float)s;
+        }
+    sgemm_8x8_wideld(ap, b + j0, c + j0, K, LD, LD);
+    for (int i = 0; i < M * LD; i++) checkf("sgemm_8x8_wideld", c[i], ref[i], 1e-4);
     int reps = 200000;
     double t0 = now_ns();
     for (int r = 0; r < reps; r++) sgemm_8x8(ap, b + j0, c + j0, K, LD, LD);
     double ns = (now_ns() - t0) / reps;
     printf("sgemm_8x8 K=%d: %.0f ns/call, %.1f GFLOPS\n", K, ns, 2.0 * 8 * 8 * K / ns);
+    reps = 200000;
+    t0 = now_ns();
+    for (int r = 0; r < reps; r++) sgemm_8x8_wideld(ap, b + j0, c + j0, K, LD, LD);
+    ns = (now_ns() - t0) / reps;
+    printf("sgemm_8x8_wideld K=%d: %.0f ns/call, %.1f GFLOPS\n", K, ns, 2.0 * 8 * 8 * K / ns);
 }
 #else
 #error "no such exercise"
