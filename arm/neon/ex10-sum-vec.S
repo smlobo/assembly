@@ -11,7 +11,7 @@ SYM(sum_vec):
 LABEL(loopBegin):
     ld1     {v1.4s}, [x0], #16
     fadd    v0.4s, v0.4s, v1.4s
-    subs    w1, w1, #4
+    subs    x1, x1, #4
     b.ne    LABEL(loopBegin)
     faddp   v0.4s, v0.4s, v0.4s
     faddp   s0, v0.2s

@@ -16,7 +16,7 @@ LABEL(loopBegin):
     fcmgt   v0.4s, v0.4s, #0.0
     bsl     v0.16b, v1.16b, v2.16b
     st1     {v0.4s}, [x0], #16
-    subs    w4, w4, #4
+    subs    x4, x4, #4
     b.ne    LABEL(loopBegin)
     ret
     FUNC_SIZE(SYM(where_gt0))

@@ -8,13 +8,12 @@
     FUNC_TYPE(SYM(saxpy))
 SYM(saxpy):
 LABEL(loopBegin):
-    cmp     w2, wzr
-    b.eq    LABEL(loopEnd)
+    cbz     x2, LABEL(loopEnd)
     ld1     {v2.4s}, [x0]
     ld1     {v1.4s}, [x1], #16
     fmla    v2.4s, v1.4s, v0.s[0]
     st1     {v2.4s}, [x0], #16
-    sub     w2, w2, #4
+    sub     x2, x2, #4
     b       LABEL(loopBegin)
 LABEL(loopEnd):
     ret

@@ -9,11 +9,11 @@
 SYM(sum_f32):
     scvtf   s0, wzr
 LABEL(loopBegin):
-    cmp     w1, wzr
+    cmp     x1, xzr
     b.eq    LABEL(loopEnd)
     ldr     s1, [x0], #4
     fadd    s0, s0, s1
-    sub     w1, w1, #1
+    sub     x1, x1, #1
     b       LABEL(loopBegin)
 LABEL(loopEnd):
     ret

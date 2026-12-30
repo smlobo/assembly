@@ -12,7 +12,7 @@ LABEL(loopBegin):
     ld1     {v1.4s}, [x0], #16
     ld1     {v2.4s}, [x1], #16
     fmla    v0.4s, v1.4s, v2.4s
-    subs    w2, w2, #4
+    subs    x2, x2, #4
     b.ne    LABEL(loopBegin)
     faddp   v0.4s, v0.4s, v0.4s
     faddp   s0, v0.2s
